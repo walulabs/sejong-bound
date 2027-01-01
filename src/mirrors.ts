@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { TruckModel } from './vehicles';
+import { localRect, view } from './view';
 type Spot = { id: string; rt: THREE.WebGLRenderTarget; quad: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; pos: [number, number, number]; look: [number, number, number]; fov: number; rear: boolean };
 /** 화면 고정 거울 3개(좌, 우, 후방). 위치와 크기는 HUD의 DOM 프레임(#mL, #mR, #mB)을 그대로 따른다 */
 export class Mirrors {
@@ -26,7 +27,7 @@ vec2 q=abs((vU-.5)*sz)-sz*.5+12.;float d=length(max(q,0.))-12.;gl_FragColor=vec4
   }
   /** 후처리 뒤 화면 위에 합성 */
   draw(r: THREE.WebGLRenderer) {
-    if (!this.on) return; if (this.n++ % 20 === 0) { const w = innerWidth, h = innerHeight; this.ortho.right = w; this.ortho.top = h; this.ortho.updateProjectionMatrix(); for (const s of this.spots) { const b = document.getElementById(s.id)!.getBoundingClientRect(); s.quad.visible = b.width > 0; s.quad.scale.set(Math.max(1, b.width), Math.max(1, b.height), 1); s.quad.position.set(b.left + b.width / 2, h - b.top - b.height / 2, 0); s.quad.material.uniforms.sz.value.set(b.width, b.height); } }
+    if (!this.on) return; if (this.n++ % 20 === 0) { const { w, h } = view; this.ortho.right = w; this.ortho.top = h; this.ortho.updateProjectionMatrix(); for (const s of this.spots) { const b = localRect(document.getElementById(s.id)!); s.quad.visible = b.width > 0; s.quad.scale.set(Math.max(1, b.width), Math.max(1, b.height), 1); s.quad.position.set(b.left + b.width / 2, h - b.top - b.height / 2, 0); s.quad.material.uniforms.sz.value.set(b.width, b.height); } }
     this.exp.value = r.toneMappingExposure; const ac = r.autoClear; r.autoClear = false; r.setRenderTarget(null); r.render(this.scene, this.ortho); r.autoClear = ac;
   }
   relayout() { this.n = 0; }

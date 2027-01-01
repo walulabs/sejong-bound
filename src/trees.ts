@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Tree } from '@dgreenheck/ez-tree';
 import { U } from './util';
+import { isTouch } from './touch';
 export interface TreeKind { meshes: { geo: THREE.BufferGeometry; mat: THREE.Material }[]; impostor: THREE.Material; w: number; h: number }
 export const NEAR = 75;
 const wind = (m: THREE.Material, leaf: boolean) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
@@ -20,7 +21,7 @@ export async function makeTrees(renderer: THREE.WebGLRenderer): Promise<TreeKind
       if (leaf) { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { const v = new THREE.Vector3(P.getX(i), P.getY(i) - hgt * 0.45, P.getZ(i)).normalize(); N.setXYZ(i, v.x, v.y * 0.7 + 0.35, v.z); } }
       meshes.push({ geo: g, mat }); });
     // 임포스터 베이크
-    const W = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * k, H = hgt * 1.02, rt = new THREE.WebGLRenderTarget(512, 512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, samples: 4, type: THREE.HalfFloatType });
+    const W = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * k, H = hgt * 1.02, rt = new THREE.WebGLRenderTarget(512, 512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, samples: isTouch ? 0 : 4, type: THREE.HalfFloatType });
     const sc = new THREE.Scene(); for (const m of meshes) { const b = new THREE.MeshBasicMaterial({ map: (m.mat as any).map, color: (m.mat as any).color, alphaTest: (m.mat as any).alphaTest, side: THREE.DoubleSide, vertexColors: true });
       const P = m.geo.attributes.position, col = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const r = Math.hypot(P.getX(i), P.getZ(i)) / (W / 2), q = 0.35 + 0.45 * Math.min(1, r) + 0.35 * P.getY(i) / H; col.fill(q, i * 3, i * 3 + 3); } const g = m.geo.clone(); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); sc.add(new THREE.Mesh(g, b)); }
     const cam = new THREE.OrthographicCamera(-W / 2, W / 2, H, 0, -50, 50); const old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
