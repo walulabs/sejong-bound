@@ -2,8 +2,10 @@ import { PRESETS, type PresetId, type Weather } from './config';
 /** 친구에게 보내는 도전장. 서버 없이 링크의 #해시에 전부 담긴다. 서명이 없으므로 값은 재미용으로만 쓴다 */
 export interface Invite { name: string; preset: Exclude<PresetId, 'custom'>; weather: Weather; hour: number; result: null | { win: boolean; /** 아직 달리는 중에 보낸 기록 */ live?: boolean; score: number; km: number; time: number } }
 const P = Object.keys(PRESETS) as Invite['preset'][], W: Weather[] = ['clear', 'cloudy', 'rain', 'fog'], hex = (s: string) => Array.from(new TextEncoder().encode(s), b => b.toString(16).padStart(2, '0')).join('');
+/** 메신저는 주소별로 미리보기를 저장해 둔다. 미리보기 이미지나 문구를 바꾸면 이 번호를 올려 새로 읽게 한다 */
+const PREVIEW = 2;
 /** 배포 주소. 빌드할 때 VITE_SHARE_URL로 지정하지 않으면 지금 열린 주소를 쓴다 */
-export const baseUrl = () => (import.meta.env.VITE_SHARE_URL as string | undefined) || location.origin + location.pathname;
+export const baseUrl = () => (import.meta.env.VITE_SHARE_URL as string | undefined) || `${location.origin}${location.pathname}?v=${PREVIEW}`;
 export const localOnly = () => /^(https?:\/\/)?(localhost|127\.|\[::1\]|192\.168\.|10\.)|^file:/.test(baseUrl());
 export function encodeInvite(i: Invite) {
   const r = i.result, n = (v: number) => Math.max(0, Math.round(v)).toString(36);
