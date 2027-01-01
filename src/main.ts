@@ -1,4 +1,3 @@
-import './style.css';
 import * as THREE from 'three';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, SMAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
@@ -138,7 +137,7 @@ async function boot() {
     if (Math.hypot(truck.x - origin.x, truck.z - origin.z) > 700) rebase(); truck.render(origin, t); traffic.render(origin); enemies.draw(truck, origin); fx.update(dt); camera(dt, t); focus.set(truck.x - origin.x, truck.y - origin.y, truck.z - origin.z); vel.set(Math.sin(truck.yaw) * truck.v, 0, -Math.cos(truck.yaw) * truck.v); const inT = R.inTunnel(truck.s); env.hour = hour; env.weather = set.weather; env.update(dt, renderer, focus, truck.yaw, inT, vel); if (state === 'play') world.update(truck.s, cam.position, dt); else world.update(truck.s, cam.position, dt); if ((nightT -= dt) < 0) { nightT = 4; world.refreshNight(); }
     truck.m.lights.intensity = U.uNight.value > .08 || inT ? 560 : 0; renderer.toneMappingExposure = env.exposure; if (state === 'play') { hud.update(truck, enemies, traffic, time, hour, dt); hud.status(score, driven(), `${PRESETS[presetOf(diff)].label} ×${score.mult}`, { clear: '맑음', cloudy: '흐림', rain: '비', fog: '안개' }[set.weather], rival?.result ? { name: rival.name, score: rival.result.score } : null, ranked); } sound.update({ rpm: truck.rpm, thr: inp.throttle, v: truck.v, rain: U.uWet.value, scrape: truck.scrape, horn, boost: truck.boost, clings: enemies.clings.length, cab: camMode === 1 }, dt);
     renderer.info.reset(); if (camMode === 1 && state !== 'menu') { drawGauge(); }
-    if (state !== 'menu') mirrors.capture(renderer, scene, camMode === 1);
+    if (state !== 'menu') { world.mirrorView(true); mirrors.capture(renderer, scene, camMode === 1); world.mirrorView(false); }
     comp.render(dt); if (state === 'play' || state === 'pause') mirrors.draw(renderer); perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
   }
   hour = set.startHour; const at = +(q.get('km') || 0); truck.reset(28); await toMenu(); if (at) await begin(null, at * 1000, false); load.hidden = true; await step('', 1);
