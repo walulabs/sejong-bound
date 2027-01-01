@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>세종행</title>
+<meta name="claude:search" content="세종행: 현금수송 트럭을 몰고 서울에서 세종까지 실제 도로 131.5km를 달리는 3D 브라우저 게임. 좀비와 감염 폭주족을 피하며 금고를 지킨다. 트럭 운전 시뮬레이터, truck driving simulator.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b5b3a'/%3E%3Cpath d='M4 10h15v11H4zM20 13h5l3 4v4h-8z' fill='%23fff'/%3E%3C/svg%3E"></head>
+<body><canvas id="c"></canvas><div id="vig"></div>
+<div id="hud" hidden>
+  <div id="nav"><div id="road"></div><div id="loc"></div><div id="km"><b></b><span>km</span></div><div id="eta"></div><div id="bar"><i></i></div><div id="nextp"></div></div>
+  <div id="sc"><div id="scl">점수</div><b id="scv">0</b><div id="chips"><span id="cd"></span><span id="cw"></span></div><div id="scr"></div><div id="scp"></div></div>
+  <div id="radio"></div><div id="alarm" hidden></div>
+  <div id="stat"><div class="g" id="gv"><label>금고</label><div><i></i></div><b></b></div><div class="g" id="gh"><label>차체</label><div><i></i></div><b></b></div><div class="g" id="gt"><label>엔진열</label><div><i></i></div><b></b></div></div>
+  <div id="dash"><div id="lim"></div><div id="spd"><b>0</b><span>km/h</span></div><div id="tach"><i></i></div><div id="tags"><span data-k="gear"></span><span data-k="cc">크루즈</span><span data-k="la">차선보조</span><span data-k="bo">리미터 해제</span></div></div>
+  <div id="mB" class="mir"><span>후방</span></div><div id="mL" class="mir"><span>좌</span></div><div id="mR" class="mir"><span>우</span></div>
+  <dl id="keys"><div><dt>W / S</dt><dd>가속 / 제동·후진</dd></div><div><dt>A / D</dt><dd>좌 / 우 조향</dd></div><div><dt>Shift</dt><dd>리미터 해제</dd></div><div><dt>C</dt><dd>크루즈</dd></div><div><dt>L</dt><dd>차선보조</dd></div><div><dt>H</dt><dd>경적</dd></div><div><dt>V</dt><dd>시점 전환</dd></div><div><dt>B</dt><dd>뒤 보기</dd></div><div><dt>M</dt><dd>거울 켜기/끄기</dd></div><div><dt>R</dt><dd>도로 복구</dd></div><div><dt>Esc</dt><dd>일시정지</dd></div><div><dt>K</dt><dd>단축키 숨기기</dd></div></dl>
+  <canvas id="map" width="440" height="440"></canvas>
+</div>
+<main id="menu"></main><div id="load"><h1>세종행</h1><p></p><div><i></i></div></div>
+<script type="module" src="/src/main.ts"></script></body></html>

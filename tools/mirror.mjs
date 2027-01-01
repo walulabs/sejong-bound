@@ -1,0 +1,11 @@
+// 거울 점검: 장면 캡처, 토글, 창 크기별 겹침
+import { chromium } from 'playwright'; import os from 'node:os'; import fs from 'node:fs';
+const cached = os.homedir() + '/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell';
+const b = await chromium.launch({ headless: true, executablePath: fs.existsSync(cached) ? cached : undefined, args: ['--use-angle=metal', '--enable-gpu'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => m.type() === 'error' && console.log('ERR', m.text().slice(0, 300)));
+await p.goto('http://localhost:5199/?auto&km=60.5'); await p.waitForFunction(() => window.G && G.state === 'play' && document.querySelector('#load').hidden, null, { timeout: 45000 });
+const shot = async n => { await p.waitForTimeout(350); await p.screenshot({ path: `.shots/${n}.jpg`, type: 'jpeg', quality: 85 }); };
+await p.evaluate(() => { const T = G.truck; T.v = 24; G.auto(i => { i.throttle = 1; T.hp = T.vault = 100; }); G.enemies.chase(T, 'pickup', 2); G.enemies.chase(T, 'bike', 3); G.sim(820); G.setCam(1); }); await shot('m1'); await p.evaluate(() => G.setCam(0)); await shot('m2');
+await p.evaluate(() => { G.setHour(22); G.setCam(1); }); await shot('m3'); await p.keyboard.press('KeyM'); await p.evaluate(() => G.setHour(15.5)); await shot('m4'); console.log('M 끔', await p.isHidden('#mL')); await p.keyboard.press('KeyM'); console.log('M 켬', await p.isVisible('#mL')); await p.evaluate(() => G.setCam(0));
+const R = s => p.$eval(s, e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }), hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], ids = ['#mL', '#mR', '#mB', '#keys', '#map', '#dash', '#stat', '#nav', '#sc'];
+for (const [w, h] of [[1920, 1080], [1440, 900], [1280, 720], [1280, 600], [1024, 768], [800, 700]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150); const r = {}; for (const i of ids) r[i] = await R(i); const o = []; ids.forEach((a, i) => ids.slice(i + 1).forEach(c => hit(r[a], r[c]) && o.push(a + c))); console.log(w, h, '겹침', o.join(' ') || '없음', '좌우거울', r['#mL'].map(Math.round).join()); }
+await b.close();
