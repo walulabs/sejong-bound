@@ -20,7 +20,7 @@ vec2 q=abs((vU-.5)*sz)-sz*.5+12.;float d=length(max(q,0.))-12.;gl_FragColor=vec4
   }
   /** 메인 렌더 전에 거울 시야를 번갈아 갱신 */
   capture(r: THREE.WebGLRenderer, scene: THREE.Scene, cab: boolean) {
-    if (!this.on && !cab) return; const M = this.m, keep = [M.cabBody.visible, M.cabin.visible]; M.cabBody.visible = M.cabin.visible = false; M.mirrors.forEach(x => { x.visible = false; }); M.tractor.updateMatrixWorld(true); M.trailer.updateMatrixWorld(true); const au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; const list = this.on ? this.spots : this.spots.slice(0, 2);
+    if (!this.on && !cab) return; const M = this.m, keep = [M.cabBody.visible, M.cabin.visible]; M.cabBody.visible = M.cabin.visible = false; M.mirrors.forEach(x => { x.visible = false; }); M.tractor.updateMatrixWorld(true); M.trailer.updateMatrixWorld(true); const au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; const list = this.on ? this.spots.filter(s => s.quad.visible) : this.spots.slice(0, 2);
     for (let i = 0; i < Math.min(this.perFrame, list.length); i++) { const s = list[this.k++ % list.length], base = s.rear ? M.trailer : M.tractor; this.cam.fov = s.fov; this.cam.aspect = this.on ? s.rt.width / s.rt.height : .484; this.cam.updateProjectionMatrix(); this.cam.position.copy(base.localToWorld(this.a.set(...s.pos))); this.cam.lookAt(base.localToWorld(this.b.set(...s.look))); r.setRenderTarget(s.rt); r.clear(); r.render(scene, this.cam); }
     r.setRenderTarget(null); r.shadowMap.autoUpdate = au; [M.cabBody.visible, M.cabin.visible] = keep; M.mirrors.forEach(x => { x.visible = cab && !this.on; });
   }

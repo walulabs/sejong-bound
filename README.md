@@ -26,13 +26,14 @@ npm run build    # dist/ (정적 파일, 아무 웹서버에나 배포 가능)
 | `src/enemies.ts` `humans.ts` | 습격 디렉터와 AI, 인체 모델과 애니메이션 |
 | `src/traffic.ts` `env.ts` `audio.ts` `hud.ts` | 교통, 시간·날씨, 합성 사운드, HUD |
 | `src/config.ts` | 난이도 프리셋, 점수 배율, 그래픽 설정, 저장 |
+| `src/entry.ts` `touch.ts` | 휴대폰 첫 화면, 터치 조작, 가로 고정 |
 | `src/score.ts` | 실시간 점수와 콤보 |
 | `src/invite.ts` | 친구 초대·도전장 링크. 서버 없이 주소의 `#해시`에 조건과 기록을 담는다 |
 | `src/mirrors.ts` | 화면 고정 사이드미러·후방 거울 |
 
 ## 점검 도구 (개발 서버를 5199 포트로 띄운 상태)
 
-`node tools/bot.mjs normal` 봇 완주 시뮬레이션, `node tools/ui.mjs` UI 흐름, `node tools/hitch.mjs 27 high` 프레임 시간, `node tools/shot.mjs` 장면 캡처.
+`node tools/bot.mjs normal` 봇 완주 시뮬레이션, `node tools/ui.mjs` UI 흐름, `node tools/hitch.mjs 27 high` 프레임 시간, `node tools/shot.mjs` 장면 캡처, `node tools/mobile.mjs` 휴대폰 터치, `node tools/webkit.mjs` 사파리 엔진.
 
 ## 데이터 출처와 라이선스
 
