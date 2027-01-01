@@ -14,6 +14,8 @@ npm run build    # dist/ (정적 파일, 아무 웹서버에나 배포 가능)
 
 초대 링크는 지금 열린 주소로 만들어진다. 다른 주소로 고정하려면 `VITE_SHARE_URL=https://... npm run build`.
 
+`main`에 올리면 GitHub Actions가 GitHub Pages로 자동 배포한다: https://walulabs.github.io/sejong-bound/
+
 ## 구조
 
 | 파일 | 역할 |
